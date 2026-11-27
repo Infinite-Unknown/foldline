@@ -157,6 +157,14 @@ export class Stage {
         F.d.append(slit);
       }
       root.append(F.d, B.d);
+      const sheets = new Set(paper.panels.map((x) => x.sheet)).size;
+      if (sheets > 1 && p.id.endsWith('r0c0')) {
+        const tag = document.createElement('span');
+        tag.className = 'sheet-tag mono';
+        tag.textContent = `sheet ${p.sheet + 1}`;
+        root.append(tag);
+        labels.push(tag);
+      }
       this.world.append(root);
       this.panels.push({ id: p.id, root, front: F.d, back: B.d, shadeF: F.shade, shadeB: B.shade, labels, slit });
     }
@@ -172,6 +180,8 @@ export class Stage {
   }
 
   private frameFor(ms: Map<string, Mat>) {
+    let z0 = Infinity,
+      z1 = -Infinity;
     let x0 = Infinity,
       y0 = Infinity,
       x1 = -Infinity,
@@ -189,9 +199,13 @@ export class Stage {
         x1 = Math.max(x1, w[0]);
         y0 = Math.min(y0, w[1]);
         y1 = Math.max(y1, w[1]);
+        z0 = Math.min(z0, w[2]);
+        z1 = Math.max(z1, w[2]);
       }
     }
-    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 };
+    // seen tipped back, paper standing up in z takes screen height too
+    const tilt = (36 * Math.PI) / 180;
+    return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: Math.max(y1 - y0, (y1 - y0) * Math.cos(tilt) + (z1 - z0) * Math.sin(tilt)) };
   }
 
   /** Where step k's progress t is, as one number. */
