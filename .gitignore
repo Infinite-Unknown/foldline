@@ -1,0 +1,27 @@
+# dependencies and build output
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+# local env
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+# internal notes, not part of the project
+BRIEF.md
+BUILD_LOG.md
+SUBMISSION.md
+SUBMIT_CHECKLIST.md
+POLISH.md
+PROJECT_STORY.md
+PITCH_NOTES.md
+PRODUCT.md
+COMPETITORS.md
+assets/MUSIC_LICENSE.md
+# video work files
+video/
+.cache/
+*.mp4
