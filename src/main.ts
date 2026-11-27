@@ -340,7 +340,9 @@ function update() {
   $('print-tip').textContent =
     state.format === 'mini'
       ? 'Print one side only, at actual size (100%), on one sheet. Then follow the fold steps.'
-      : `Print on both sides, flip on ${state.flip} edge, at actual size (100%). ${job.sheets} sheet${job.sheets > 1 ? 's' : ''}.`;
+      : state.other
+        ? `Preview only: this is what a printer that flips on the ${state.flip === 'short' ? 'long' : 'short'} edge would make. The PDF is still prepared for ${state.flip} edge.`
+        : `Print on both sides, flip on ${state.flip} edge, at actual size (100%). ${job.sheets} sheet${job.sheets > 1 ? 's' : ''}.`;
   renderStrip();
   renderProof(false);
   setView('sheet');
