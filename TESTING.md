@@ -58,4 +58,6 @@ Dated log, newest last.
 
 After the changes: 16 of 16 runs pass, and the unit tests grew to 171.
 
+**2026-11-27 - recording the demo at 1600 px wide.** The scripted demo could not turn the page in the reader: at that window size the spread kept its full height and pushed the previous/next arrows below the preview, where they were clipped. The 1440 px runs had not caught it. **Change:** the reader now sizes the spread to the space left above its arrows. A sixth scripted run (reorder and remove pages) was added at the same time.
+
 Screenshots of both failures and their fixes: `assets/before/` and `assets/after/`.

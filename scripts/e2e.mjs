@@ -169,6 +169,28 @@ async function makePages(page, labels, { bleed = false } = {}) {
   await ctx.close();
 }
 
+/* Run 6: reorder and remove pages in the strip. */
+{
+  const run = 'reorder and remove';
+  const { ctx, page, errors } = await open();
+  const names = () => page.locator('#strip .name').allInnerTexts();
+  const before = await names();
+  await page.locator('#strip li').nth(2).dragTo(page.locator('#strip li').nth(1));
+  await page.waitForTimeout(200);
+  const moved = await names();
+  check(run, 'dragging page 3 onto page 2 swaps their order', moved[1] === before[2] && moved[2] === before[1], moved.slice(0, 4).join(', '));
+  await page.locator('#strip li').nth(1).hover();
+  await page.locator('#strip li').nth(1).locator('.x').click();
+  await page.waitForTimeout(200);
+  const after = await names();
+  check(run, 'removing a page leaves 7 and adds a blank inside the back cover', after.length === 7 && /7 \+ 1 blank/.test(await page.locator('#page-count').innerText()), `${after.length} pages, count "${await page.locator('#page-count').innerText()}"`);
+  await foldAndWait(page);
+  const verdict = await page.locator('#verdict').innerText();
+  check(run, '7 pages still fold correctly', /All 8 pages in order/.test(verdict), verdict);
+  check(run, 'no console errors', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
 await browser.close();
 writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
 const failed = results.filter((r) => !r.ok).length;

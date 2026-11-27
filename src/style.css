@@ -553,7 +553,7 @@ body.dropping .drop,
   inset: 0;
   z-index: 1;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
   padding: 72px var(--s5) var(--s4);
   animation: rise 260ms var(--ease-out);
@@ -567,7 +567,9 @@ body.dropping .drop,
 .spread {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: min(100%, 520px);
+  height: 100%;
+  max-height: 520px;
+  min-height: 0;
   aspect-ratio: 2 / 1.414;
   max-width: 100%;
   perspective: 1600px;
