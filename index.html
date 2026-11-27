@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Foldline - see your zine fold before you print it</title>
+    <meta name="description" content="Lay out a mini zine or a stapled booklet, watch the printed sheet fold itself into the finished booklet, check every page is in order and the right way up, then download a print-ready PDF. Runs in your browser; nothing is uploaded." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="./" aria-label="Foldline home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7h11v18H4z" fill="var(--pink)"/><path d="M15 7l13 3v18l-13-3z" fill="var(--blue)" style="mix-blend-mode:multiply"/><path d="M15 7v18" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="2 2"/></svg>
+        <span class="word">Foldline</span>
+      </a>
+      <p class="tagline">See your zine fold before you print it.</p>
+      <div class="controls">
+        <div class="seg" role="radiogroup" aria-label="Format" id="format">
+          <button role="radio" data-v="mini">Mini zine <small>8 pages, 1 sheet</small></button>
+          <button role="radio" data-v="booklet">Booklet <small>stapled, 4-32 pages</small></button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Paper size" id="paper">
+          <button role="radio" data-v="a4">A4</button>
+          <button role="radio" data-v="letter">Letter</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app">
+      <aside class="rail pages" aria-labelledby="pages-h">
+        <div class="rail-head">
+          <h2 id="pages-h">Pages</h2>
+          <span class="count mono" id="page-count"></span>
+        </div>
+        <p class="hint">In reading order, cover first. Drag to reorder.</p>
+        <ol class="strip" id="strip"></ol>
+        <p class="notice" id="pages-notice" hidden></p>
+        <label class="drop" id="drop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4"/></svg>
+          <span><b>Add page images</b><small>PNG or JPG, or drop them here</small></span>
+          <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple />
+        </label>
+        <div class="rail-actions">
+          <button class="ghost" id="sample">Use the sample zine</button>
+          <button class="ghost" id="clear">Remove all</button>
+        </div>
+        <p class="fine">Your images stay in this browser. Nothing is uploaded.</p>
+      </aside>
+
+      <section class="stage" aria-label="Fold preview">
+        <div class="stage-host" id="stage-host">
+          <div class="reader" id="reader" hidden>
+            <div class="spread" id="spread"></div>
+            <div class="reader-nav">
+              <button class="icon" id="prev" aria-label="Previous spread"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+              <span class="mono" id="spread-label"></span>
+              <button class="icon" id="next" aria-label="Next spread"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="view-switch" id="view-switch" hidden>
+            <button data-v="sheet" aria-pressed="true">Paper</button>
+            <button data-v="read" aria-pressed="false">Read it</button>
+          </div>
+        </div>
+        <div class="deck">
+          <button class="primary" id="fold">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h8v14H4zM12 5l8 2v14l-8-2"/></svg>
+            <span id="fold-label">Fold it</span>
+          </button>
+          <div class="guide">
+            <p class="step-now" id="step-now" aria-live="polite"></p>
+            <input type="range" id="scrub" min="0" step="0.001" value="0" aria-label="Fold progress" />
+            <ol class="ticks" id="ticks"></ol>
+          </div>
+        </div>
+      </section>
+
+      <aside class="rail proof" aria-labelledby="proof-h">
+        <div class="rail-head">
+          <h2 id="proof-h">Proof</h2>
+          <span class="badge" id="badge"></span>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <ol class="reading" id="reading"></ol>
+        <div class="printer" id="printer">
+          <h3>Your printer turns the paper over on the</h3>
+          <div class="seg small" role="radiogroup" aria-label="Printer flip edge" id="flip">
+            <button role="radio" data-v="short">Short edge</button>
+            <button role="radio" data-v="long">Long edge</button>
+          </div>
+          <label class="switch"><input type="checkbox" id="other" /><span class="track"></span><span>What if it flips the other way?</span></label>
+        </div>
+        <button class="primary wide" id="pdf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+          Download print PDF
+        </button>
+        <p class="fine" id="print-tip"></p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

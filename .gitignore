@@ -25,3 +25,5 @@ assets/MUSIC_LICENSE.md
 video/
 .cache/
 *.mp4
+PRODUCT.md
+assets/tmp/

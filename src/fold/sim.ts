@@ -171,8 +171,9 @@ export class Simulation {
    * further short than earlier ones. Panels then sit at tiny heights that preserve which way each fold
    * went: what folded over lies above, what folded under lies below.
    */
-  stackOrder(): string[] {
-    const { paper, steps } = this.plan;
+  stackOrder(upTo = this.plan.steps.length): string[] {
+    const { paper } = this.plan;
+    const steps = this.plan.steps.slice(0, upTo);
     let cur = new Map(paper.panels.map((p) => [p.id, paper.start?.[p.id] ?? IDENTITY] as const));
     let live = new Map(paper.hinges.map((h) => [h.id, h] as const));
     steps.forEach((step, i) => {
@@ -186,12 +187,10 @@ export class Simulation {
       for (const [id, m] of Object.entries(mv)) next.set(id, mul(m, cur.get(id)!));
       cur = next;
     });
-    const final = this.ends[this.ends.length - 1];
     const z = (id: string) => {
       const p = paper.panels.find((x) => x.id === id)!;
       return apply(cur.get(id)!, [(p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, 0])[2];
     };
-    void final;
     return paper.panels.map((p) => p.id).sort((a, b) => z(b) - z(a));
   }
 }

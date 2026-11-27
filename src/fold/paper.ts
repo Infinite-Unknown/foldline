@@ -43,7 +43,8 @@ export function print(job: PrintJob, printerFlip: Flip): Paper {
           }
         }
         panels.push({ id, sheet: k, x0: c * pw, x1: (c + 1) * pw, y0: y1 - ph, y1, front: face(front?.slots[r][c]), back: backFace });
-        start[id] = translate(0, 0, -k * 1e-12);
+        // printed sheets lie side by side, four to a row, until the fold guide stacks them
+        start[id] = translate((k % 4) * (W + GAP), -Math.floor(k / 4) * (H + GAP), -k * 1e-12);
         if (c > 0) hinges.push({ id: `s${k}v${r}-${c - 1}`, a: `s${k}r${r}c${c - 1}`, b: id, p: [c * pw, y1 - ph], q: [c * pw, y1] });
         if (r > 0) hinges.push({ id: `s${k}h${c}`, a: `s${k}r${r - 1}c${c}`, b: id, p: [c * pw, y1], q: [(c + 1) * pw, y1] });
       }
@@ -52,6 +53,7 @@ export function print(job: PrintJob, printerFlip: Flip): Paper {
   return { panels, hinges, start };
 }
 
+const GAP = 18;
 const Y: [number, number, number] = [0, 1, 0];
 const X: [number, number, number] = [1, 0, 0];
 
@@ -133,14 +135,23 @@ export function miniZinePlan(paper: Paper): FoldStep[] {
 /** Stack the sheets in order and fold the stack in half. */
 export function bookletPlan(paper: Paper, sheets: number): FoldStep[] {
   const left = paper.panels.filter((p) => p.id.endsWith('c0')).map((p) => p.id);
+  const W = Math.max(...paper.panels.map((p) => p.x1));
+  const H = Math.max(...paper.panels.map((p) => p.y1));
   return [
     {
       id: 'stack',
+      // slide every sheet onto sheet 1
+      move: (t) =>
+        Object.fromEntries(
+          paper.panels.map((p) => {
+            const k = p.sheet;
+            return [p.id, translate(-(k % 4) * (W + GAP) * t, Math.floor(k / 4) * (H + GAP) * t, 0)];
+          }),
+        ),
       say:
         sheets > 1
           ? `Stack the ${sheets} printed sheets in print order, sheet 1 on top, each with its first-printed side facing up.`
           : 'Lay the printed sheet down with its first-printed side facing up.',
-      move: () => ({}),
     },
     {
       id: 'fold',
