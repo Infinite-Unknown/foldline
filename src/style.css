@@ -249,6 +249,7 @@ svg {
   transition: transform 160ms var(--ease-out), opacity 160ms ease;
 }
 .thumb img {
+  flex: none;
   width: 100%;
   aspect-ratio: 1 / 1.414;
   object-fit: contain;
@@ -257,10 +258,14 @@ svg {
   box-shadow: var(--shadow-lift);
   display: block;
 }
+.thumb .cap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
 .thumb .n {
-  position: absolute;
-  bottom: 22px;
-  left: 4px;
+  flex: none;
   font-size: 11px;
   padding: 1px 5px;
   border-radius: 4px;
@@ -482,6 +487,15 @@ body.dropping .drop,
   white-space: nowrap;
   box-shadow: 0 2px 6px rgb(28 26 23 / 0.3);
 }
+.safe {
+  position: absolute;
+  pointer-events: none;
+  background: repeating-linear-gradient(-45deg, rgb(215 55 46 / 0.22) 0 2px, transparent 2px 6px);
+}
+.safe.t { top: 0; left: 0; right: 0; height: var(--m); }
+.safe.b { bottom: 0; left: 0; right: 0; height: var(--m); }
+.safe.l { top: 0; bottom: 0; left: 0; width: var(--m); }
+.safe.r { top: 0; bottom: 0; right: 0; width: var(--m); }
 .crease {
   position: absolute;
   pointer-events: none;

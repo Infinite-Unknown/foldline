@@ -10,6 +10,11 @@ const K = 3; // px per mm at camera scale 1
 export interface FaceArt {
   /** Image URL for a booklet page, or null for unprinted paper. */
   url(page: number | null, pad: boolean): string | null;
+  /**
+   * Clear space around the art on a face, mm, as the PDF will print it; `edge` marks which sides of the
+   * face are the paper's outer edge. Sides are as seen looking at that face.
+   */
+  inset(panelId: string, side: 'front' | 'back'): { t: number; r: number; b: number; l: number; edge: { t: boolean; r: boolean; b: boolean; l: boolean } };
 }
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -86,20 +91,35 @@ export class Stage {
       root.dataset.panel = p.id;
       root.style.width = `${(p.x1 - p.x0) * K}px`;
       root.style.height = `${(p.y1 - p.y0) * K}px`;
+      const labelsOut: HTMLElement[] = [];
       const mk = (f: Face, side: 'front' | 'back') => {
         const d = document.createElement('div');
         d.className = `face ${side}`;
         const url = art.url(f.page, !!f.pad);
+        const ins = art.inset(p.id, side);
         if (url) {
           const img = document.createElement('img');
           img.src = url;
           img.alt = f.page ? `page ${f.page}` : '';
           img.draggable = false;
+          // the same box the PDF draws into
+          Object.assign(img.style, { top: `${ins.t * K}px`, left: `${ins.l * K}px`, width: `calc(100% - ${(ins.l + ins.r) * K}px)`, height: `calc(100% - ${(ins.t + ins.b) * K}px)` });
           img.style.transform = `rotate(${-f.rot}deg)`;
           d.append(img);
           d.classList.add('printed');
         } else if (f.page !== null && f.pad) {
           d.classList.add('pad');
+        }
+        if (f.page !== null) {
+          // the strip along the paper edge a printer cannot reach
+          for (const k of ['t', 'r', 'b', 'l'] as const) {
+            if (!ins.edge[k]) continue;
+            const band = document.createElement('i');
+            band.className = `safe ${k}`;
+            band.style.setProperty('--m', `${ins[k] * K}px`);
+            d.append(band);
+            labelsOut.push(band);
+          }
         }
         const shade = document.createElement('div');
         shade.className = 'shade';
@@ -108,7 +128,7 @@ export class Stage {
       };
       const F = mk(p.front, 'front');
       const B = mk(p.back, 'back');
-      const labels: HTMLElement[] = [];
+      const labels: HTMLElement[] = [...labelsOut];
       for (const [f, d] of [
         [p.front, F.d],
         [p.back, B.d],

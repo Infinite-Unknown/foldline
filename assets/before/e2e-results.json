@@ -1,0 +1,98 @@
+[
+  {
+    "run": "sample mini zine",
+    "name": "proof says all pages in order",
+    "ok": true,
+    "detail": "All 8 pages in order and the right way up."
+  },
+  {
+    "run": "sample mini zine",
+    "name": "reader has 5 spreads (cover, 3 inside, back)",
+    "ok": true,
+    "detail": "5"
+  },
+  {
+    "run": "sample mini zine",
+    "name": "PDF is one A4 landscape page",
+    "ok": true,
+    "detail": "1 page(s), 841.9 x 595.3 pt"
+  },
+  {
+    "run": "sample mini zine",
+    "name": "from opening to PDF in 4 clicks or fewer (excluding page turns)",
+    "ok": true,
+    "detail": "3 clicks"
+  },
+  {
+    "run": "sample mini zine",
+    "name": "no console errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "10-page booklet with a back cover",
+    "name": "switches to Booklet for more than 8 pages",
+    "ok": true,
+    "detail": "booklet"
+  },
+  {
+    "run": "10-page booklet with a back cover",
+    "name": "proof lists 12 pages (10 + 2 blank)",
+    "ok": true,
+    "detail": "12"
+  },
+  {
+    "run": "10-page booklet with a back cover",
+    "name": "their back cover is the back of the booklet",
+    "ok": false,
+    "detail": "last page is \"blank page\", back cover is at position 10"
+  },
+  {
+    "run": "10-page booklet with a back cover",
+    "name": "no blank page right after the cover",
+    "ok": true,
+    "detail": "02-PAGE-2"
+  },
+  {
+    "run": "10-page booklet with a back cover",
+    "name": "no console errors",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "run": "long-edge printer",
+    "name": "PDF prepared for long edge folds correctly",
+    "ok": true,
+    "detail": "All 12 pages in order and the right way up."
+  },
+  {
+    "run": "long-edge printer",
+    "name": "the other flip is flagged as wrong",
+    "ok": true,
+    "detail": "6 of 12 pages would come out wrong."
+  },
+  {
+    "run": "full-bleed pages",
+    "name": "preview keeps art inside the printable area like the PDF does",
+    "ok": false,
+    "detail": "preview art reaches 100.0% of the panel, PDF 93.3%"
+  },
+  {
+    "run": "phone 375px",
+    "name": "no sideways scrolling",
+    "ok": true,
+    "detail": "0px"
+  },
+  {
+    "run": "phone 375px",
+    "name": "\"Fold it\" is on the first screen",
+    "ok": true,
+    "detail": "bottom at 533px"
+  },
+  {
+    "run": "phone 375px",
+    "name": "no console errors",
+    "ok": true,
+    "detail": ""
+  }
+]

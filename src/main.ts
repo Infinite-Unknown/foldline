@@ -7,7 +7,7 @@ import { proof } from './fold/paper';
 import type { ReadFace, Reading, Simulation } from './fold/sim';
 import { Stage } from './stage';
 import { samplePages, svgUrl } from './sample';
-import { buildPdf, type PageImage } from './pdf';
+import { buildPdf, cellInsets, type PageImage } from './pdf';
 
 interface Page {
   id: string;
@@ -82,7 +82,7 @@ function renderStrip() {
       li.className = 'thumb';
       li.draggable = true;
       li.dataset.i = String(i);
-      li.innerHTML = `<img alt="" src="${p.url}" draggable="false"><span class="n mono">${bookletPageOf(i)}</span><span class="name"></span><button class="x" aria-label="Remove ${p.name}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`;
+      li.innerHTML = `<img alt="" src="${p.url}" draggable="false"><span class="cap"><span class="n mono">${bookletPageOf(i)}</span><span class="name"></span></span><button class="x" aria-label="Remove ${p.name}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`;
       li.querySelector('.name')!.textContent = i === 0 ? 'Cover' : p.name;
       li.querySelector('.x')!.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -239,7 +239,7 @@ function setProgress(p: number) {
   const steps = sim.plan.steps;
   $('step-now').innerHTML =
     p <= 0
-      ? `<span class="mono">${n} steps</span> This is the printed sheet. Fold it to see what comes out.`
+      ? `<span class="mono">${n} steps</span> This is the printed ${job.sheets > 1 ? 'set of sheets' : 'sheet'}. The hatched edge is paper a printer cannot reach, so the art stays inside it.`
       : `<span class="mono">Step ${done ? n : k + 1} of ${n}</span> ${steps[done ? n - 1 : k].say}`;
   for (const [i, li] of [...$('ticks').children].entries()) {
     li.classList.toggle('past', p >= i + 1);
@@ -309,6 +309,13 @@ function update() {
   ({ sim, reading } = proof(job, printerFlip));
   stage.load(sim, {
     url: (page) => srcFor(page)?.url ?? null,
+    inset: (id, side) => {
+      const [, r, c] = id.match(/r(\d+)c(\d+)/)!.map(Number);
+      const i = cellInsets(job.cols, job.rows, r, c);
+      const edge = { t: r === 0, b: r === job.rows - 1, l: c === 0, r: c === job.cols - 1 };
+      // the back face is seen from behind: left and right swap
+      return side === 'front' ? { ...i, edge } : { t: i.t, b: i.b, l: i.r, r: i.l, edge: { t: edge.t, b: edge.b, l: edge.r, r: edge.l } };
+    },
   });
   // ticks
   $('ticks').replaceChildren(

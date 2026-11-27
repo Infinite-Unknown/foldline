@@ -18,6 +18,17 @@ export interface Placement {
   box: { x: number; y: number; w: number; h: number };
 }
 
+/** Space kept clear around the art in a cell, mm: sheet edges get the safe margin, folds a little air. */
+export const FOLD_AIR_MM = 1.5;
+export function cellInsets(cols: number, rows: number, r: number, c: number) {
+  return {
+    l: c === 0 ? SAFE_MM : FOLD_AIR_MM,
+    r: c === cols - 1 ? SAFE_MM : FOLD_AIR_MM,
+    t: r === 0 ? SAFE_MM : FOLD_AIR_MM,
+    b: r === rows - 1 ? SAFE_MM : FOLD_AIR_MM,
+  };
+}
+
 /** Where every page lands on every PDF page. The PDF is drawn from this list and nothing else. */
 export function placements(job: PrintJob): Placement[] {
   const { w: W, h: H } = PAPER[job.paper];
@@ -30,10 +41,7 @@ export function placements(job: PrintJob): Placement[] {
         if (s.page === null) return;
         const cell = { x: c * cw, y: H - (r + 1) * ch, w: cw, h: ch };
         // keep clear of the unprintable edge; a little air at folds
-        const l = c === 0 ? SAFE_MM : 1.5;
-        const rr = c === job.cols - 1 ? SAFE_MM : 1.5;
-        const b = r === job.rows - 1 ? SAFE_MM : 1.5;
-        const t = r === 0 ? SAFE_MM : 1.5;
+        const { l, r: rr, b, t } = cellInsets(job.cols, job.rows, r, c);
         out.push({ side: si, page: s.page, pad: !!s.pad, rot: s.rot, cell, box: { x: cell.x + l, y: cell.y + b, w: cw - l - rr, h: ch - b - t } });
       }),
     );

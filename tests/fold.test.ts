@@ -65,3 +65,25 @@ describe('the paper cannot tear', () => {
     expect(() => new Simulation(plan)).toThrow(TearError);
   });
 });
+
+describe('blank pages', () => {
+  it('a 10-page booklet keeps the last page on the back cover; blanks go inside the back cover', () => {
+    const job = imposeBooklet('a4', 10, 'short');
+    expect(job.pageCount).toBe(12);
+    expect(job.placed).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 12]);
+    expect(job.pads).toEqual([10, 11]);
+  });
+  for (let n = 3; n <= 32; n++) {
+    it(`${n} pages: every page placed once, last page on the back, still folds right`, () => {
+      const job = imposeBooklet('letter', n, 'long');
+      expect(new Set([...job.placed, ...job.pads]).size).toBe(job.pageCount);
+      expect(job.placed[n - 1]).toBe(job.pageCount);
+      expect(proof(job).reading.ok).toBe(true);
+    });
+  }
+  it('a 6-page mini zine puts its back cover on page 8', () => {
+    const job = imposeMini('a4', 6);
+    expect(job.placed).toEqual([1, 2, 3, 4, 5, 8]);
+    expect(job.pads).toEqual([6, 7]);
+  });
+});

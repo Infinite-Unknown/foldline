@@ -48,6 +48,22 @@ export interface PrintJob {
 }
 
 /**
+ * Where added blank pages go when the page count does not fill the sheets. The last page the maker
+ * supplies is their back cover, so it stays on the back; blanks go just before it (inside the back
+ * cover). With one or two pages there is no back cover to protect and blanks go at the end.
+ */
+export function padLayout(sourcePages: number, total: number): { placed: number[]; pads: number[] } {
+  const missing = total - sourcePages;
+  if (missing <= 0 || sourcePages < 3) {
+    return { placed: Array.from({ length: sourcePages }, (_, i) => i + 1), pads: Array.from({ length: Math.max(0, missing) }, (_, i) => sourcePages + i + 1) };
+  }
+  const placed = Array.from({ length: sourcePages - 1 }, (_, i) => i + 1);
+  placed.push(total);
+  const pads = Array.from({ length: missing }, (_, i) => sourcePages + i);
+  return { placed, pads };
+}
+
+/**
  * One-sheet 8-page mini zine: one cut, no staples. Single-sided.
  * Top row prints upside down so it reads the right way up after the fold.
  */
@@ -55,8 +71,7 @@ export function imposeMini(paper: PaperSize, sourcePages: number): PrintJob {
   if (sourcePages > 8) throw new Error('A mini zine holds 8 pages');
   const top: Slot[] = [5, 4, 3, 2].map((page) => ({ page, rot: 180 as Rot }));
   const bottom: Slot[] = [6, 7, 8, 1].map((page) => ({ page, rot: 0 as Rot }));
-  const pads: number[] = [];
-  for (let p = sourcePages + 1; p <= 8; p++) pads.push(p);
+  const { placed, pads } = padLayout(sourcePages, 8);
   for (const s of [...top, ...bottom]) if (s.page && pads.includes(s.page)) s.pad = true;
   return {
     format: 'mini',
@@ -68,7 +83,7 @@ export function imposeMini(paper: PaperSize, sourcePages: number): PrintJob {
     sheets: 1,
     sides: [{ sheet: 0, face: 'front', slots: [top, bottom] }],
     pageCount: 8,
-    placed: Array.from({ length: sourcePages }, (_, i) => i + 1),
+    placed,
     pads,
   };
 }
@@ -81,8 +96,7 @@ export function imposeBooklet(paper: PaperSize, sourcePages: number, flip: Flip)
   if (sourcePages < 1) throw new Error('No pages');
   const N = Math.max(4, Math.ceil(sourcePages / 4) * 4);
   const sheets = N / 4;
-  const pads: number[] = [];
-  for (let p = sourcePages + 1; p <= N; p++) pads.push(p);
+  const { placed, pads } = padLayout(sourcePages, N);
   const slot = (page: number, rot: Rot = 0): Slot => ({ page, rot, ...(pads.includes(page) ? { pad: true } : {}) });
   const sides: Side[] = [];
   for (let k = 0; k < sheets; k++) {
@@ -104,7 +118,7 @@ export function imposeBooklet(paper: PaperSize, sourcePages: number, flip: Flip)
     sheets,
     sides,
     pageCount: N,
-    placed: Array.from({ length: sourcePages }, (_, i) => i + 1),
+    placed,
     pads,
   };
 }
