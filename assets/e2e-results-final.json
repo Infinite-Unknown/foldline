@@ -25,6 +25,12 @@
   },
   {
     "run": "sample mini zine",
+    "name": "dragging the fold slider back unfolds the paper",
+    "ok": true,
+    "detail": "Step 3 of 7 Hold both ends and push them together. The cut opens into a diamond, then a cross."
+  },
+  {
+    "run": "sample mini zine",
     "name": "no console errors",
     "ok": true,
     "detail": ""

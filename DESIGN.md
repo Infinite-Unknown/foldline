@@ -13,7 +13,8 @@ Colour roles
 - `--rule` #D8D0C0: hairlines, dividers
 - `--pink` #FF4FA7: primary action fill (ink text on pink 6.9:1), the fold moment, current step
 - `--blue` #0068B5: structure: fold lines, proof ticks, links (5.3:1 on stock)
-- `--red` #D7372E: problems (upside down, out of order) (4.6:1 on stock)
+- `--red` #D7372E: problems (upside down, out of order): marks, outlines, the "Do not print" badge fill (white on red 4.7:1). Not for text on stock (4.0:1).
+- `--red-ink` #B42318: red text (verdict, "page 11 lands here, upside down"): 5.6:1 on stock, 5.3:1 on the bad-row wash.
 - Selection: pink at 35%; focus ring 2px blue offset 2px.
 
 Type
@@ -23,6 +24,7 @@ Type
 Shape and depth
 - Radius: controls 8px, chips 999px, paper 1px (paper has sharp corners).
 - Shadow (paper): `0 1px 1px rgb(28 26 23 / .06), 0 10px 30px -12px rgb(28 26 23 / .28)`.
+- Shadow (3D sheet, `--shadow-sheet`): two drop-shadow filters on the perspective layer, so the folding paper casts a soft shadow on the table at no per-frame JS cost.
 - Spacing scale (4/8): 4, 8, 12, 16, 24, 32, 48, 64. Gutters 24 desktop, 16 mobile.
 
 ## Layout
@@ -44,4 +46,10 @@ Hero and primary action per state
 - Proof list: rows tick in one after another as the booklet is read (40 ms stagger), only after the fold lands. This is the signature moment: the fold lands, then the pages are counted off 1..N in blue, or flagged in red.
 - Page turn in the reader: leaf rotates about the spine, 450 ms ease-in-out.
 - Buttons: scale(0.97) on press, 140 ms. Hover only on (hover: hover).
-- Reduced motion: folds jump step to step with a 150 ms crossfade; proof rows appear without stagger.
+- Camera: tilt and yaw ramps use smoothstep, so the first fold eases into motion and the last one settles.
+- Landing: rows tick in (45 ms stagger), then the "Ready to print" / "Do not print" badge is stamped (300 ms, from scale 1.5 and -8deg, delay = rows x 45 ms + 120 ms, capped at 12 rows); the verdict fades up 4 px in 240 ms.
+- First load: header, Pages, stage, Proof enter left to right (420 ms ease-out, 60 ms apart, 10 px rise), then the sheet settles onto the table (640 ms, from 18 px above at 1.03 scale). Only under `prefers-reduced-motion: no-preference`.
+- Fold slider: 4 px track with pink fill to the thumb, 18 px ink-ringed paper thumb (scale 1.15 while dragged); step ticks sit on the thumb's travel.
+- Scroll areas (page strip, proof list) fade the edge that has more to scroll (40 px mask).
+- Hover feedback only under `(hover: hover) and (pointer: fine)`; on touch the page remove buttons are always visible.
+- Reduced motion: folds jump step to step with a 150 ms opacity crossfade; proof rows, badge and entrance appear without movement.

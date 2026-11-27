@@ -19,6 +19,8 @@ export interface FaceArt {
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+/** Eases a 0..1 ramp in and out, so the camera never starts or stops with a jerk. */
+const smooth = (v: number) => v * v * (3 - 2 * v);
 
 interface PanelEl {
   id: string;
@@ -237,9 +239,9 @@ export class Stage {
     const cy = a.cy + (b.cy - a.cy) * t;
     const s = fit(a) + (fit(b) - fit(a)) * t;
     // tilt: flat sheet seen from above; tips back while folding; settles for the closed booklet
-    const tilt = p <= 0 ? 0 : p >= n ? 24 : Math.min(38, 38 * clamp(p / 0.6)) - (p > n - 1 ? 14 * t : 0);
+    const tilt = p <= 0 ? 0 : p >= n ? 24 : 38 * smooth(clamp(p / 0.6)) - (p > n - 1 ? 14 * t : 0);
     // a little yaw while folding, so panels turning about a vertical crease are never seen edge-on
-    const yaw = -18 * Math.min(clamp(p / 0.4), clamp((n - p) / 0.3));
+    const yaw = -18 * Math.min(smooth(clamp(p / 0.4)), smooth(clamp((n - p) / 0.3)));
     this.cam.style.transform = `translate(${vw / 2}px, ${vh / 2}px) scale(${s}) rotateX(${tilt}deg) rotateY(${yaw}deg) translate(${-cx * K}px, ${cy * K}px)`;
 
     const ordA = this.orders[p <= 0 ? 0 : k];

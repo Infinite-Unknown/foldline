@@ -81,6 +81,16 @@ async function makePages(page, labels, { bleed = false } = {}) {
   const { width: w, height: h } = pdf.getPage(0).getSize();
   check(run, 'PDF is one A4 landscape page', pdf.getPageCount() === 1 && Math.abs(w - 841.89) < 1 && Math.abs(h - 595.28) < 1, `${pdf.getPageCount()} page(s), ${w.toFixed(1)} x ${h.toFixed(1)} pt`);
   check(run, 'from opening to PDF in 4 clicks or fewer (excluding page turns)', clicks - (spreads - 1) <= 4, `${clicks - (spreads - 1)} clicks`);
+  // drag the fold slider back from the end, the way a person would
+  await page.getByRole('button', { name: 'Paper' }).click();
+  const bar = await page.getByRole('slider', { name: 'Fold progress' }).boundingBox();
+  const atStep = (k) => bar.x + 9 + ((bar.width - 18) * k) / 7;
+  await page.mouse.move(atStep(7), bar.y + bar.height / 2);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(atStep(7 - (4.5 * i) / 12), bar.y + bar.height / 2);
+  await page.mouse.up();
+  const stepNow = await page.locator('#step-now').innerText();
+  check(run, 'dragging the fold slider back unfolds the paper', /Step 3 of 7/.test(stepNow), stepNow.split('\n')[0]);
   check(run, 'no console errors', errors.length === 0, errors.join(' | '));
   await page.screenshot({ path: `${out}/run1.png` });
   await ctx.close();

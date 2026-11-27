@@ -32,14 +32,14 @@ A browser script plays a first-time visitor against the built site, using only w
 
 | Run | What it does | Checks |
 |---|---|---|
-| Sample mini zine | Fold it, read every spread, download the PDF | proof says all 8 in order; 5 spreads; PDF is one A4 landscape page; 3 clicks from opening to PDF |
+| Sample mini zine | Fold it, read every spread, download the PDF, drag the fold slider back | proof says all 8 in order; 5 spreads; PDF is one A4 landscape page; 3 clicks from opening to PDF; dragging the slider back to step 3 unfolds the paper |
 | 10-page booklet | Upload 10 page images, the last one a back cover | switches to Booklet; 12 pages with 2 blanks; the back cover is the back of the booklet; no blank right after the cover |
 | Long-edge printer | Pick "Long edge", fold, then "What if it flips the other way?" | correct when matched; flagged as wrong when not |
 | Full-bleed art | Upload 8 full-bleed pages | the preview keeps art inside the printable area exactly like the PDF |
 | Phone | 375 px wide | no sideways scrolling; "Fold it" on the first screen; no console errors |
 | Reorder and remove | Drag page 3 onto page 2, remove a page, fold | order swaps; 7 pages + 1 blank inside the back cover; still folds right |
 
-Latest run: 20 of 20 checks pass (`assets/e2e-results-final.json`).
+Latest run: 21 of 21 checks pass (`assets/e2e-results-final.json`).
 
 ## What testing changed
 
@@ -64,3 +64,5 @@ After the changes: 16 of 16 runs pass, and the unit tests grew to 171.
 **2026-11-27 - recording the demo at 1600 px wide.** The scripted demo could not turn the page in the reader: at that window size the spread kept its full height and pushed the previous/next arrows below the preview, where they were clipped. The 1440 px runs had not caught it. **Change:** the reader now sizes the spread to the space left above its arrows. A sixth scripted run (reorder and remove pages) was added at the same time.
 
 Screenshots of both failures and their fixes: `assets/before/` and `assets/after/`.
+
+**2026-11-27 - design pass, watching the new demo recording.** In the re-recorded demo the cursor dragged the fold slider back, but the paper stayed folded. The slider never worked by hand: the slider's handler stopped the animation first, and stopping redraws the current step, which put the slider back before its new value was read. The scripted runs only pressed buttons, so none of them touched it. **Change:** the handler reads the slider's value before anything redraws. A check was added to the first run (drag the slider from step 7 back to step 3); the same drag left the paper at step 7 on the previous build. Now 21 of 21 checks pass.

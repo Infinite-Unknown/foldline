@@ -114,6 +114,7 @@ function renderStrip() {
       return li;
     }),
   );
+  fadeEdges(strip);
   const n = state.pages.length;
   $('page-count').textContent = job && job.pageCount !== n ? `${n} + ${job.pageCount - n} blank` : String(n);
 }
@@ -123,6 +124,20 @@ export function movePage(from: number, to: number) {
   const [p] = state.pages.splice(from, 1);
   state.pages.splice(to, 0, p);
   update();
+}
+
+/** Marks which edge of a scroll area has more content, so the CSS can fade it. */
+function fadeEdges(el: HTMLElement) {
+  const start = el.scrollTop > 2;
+  const end = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+  const v = start && end ? 'both' : start ? 'start' : end ? 'end' : '';
+  if (v) el.dataset.more = v;
+  else delete el.dataset.more;
+}
+for (const id of ['strip', 'reading']) {
+  const el = $(id);
+  el.addEventListener('scroll', () => fadeEdges(el), { passive: true });
+  new ResizeObserver(() => fadeEdges(el)).observe(el);
 }
 
 /* ---------- proof ---------- */
@@ -150,7 +165,9 @@ function renderProof(landed: boolean) {
       const what = f.pad ? 'blank page' : src ? src.name : `page ${f.page}`;
       li.innerHTML = `<span class="pos mono">${i + 1}</span><span class="mini"><img alt="" src="${src?.url ?? ''}" style="transform:rotate(${-f.seen}deg)" ${src ? '' : 'hidden'}></span><span class="desc"><b></b><small></small></span><span class="mark" aria-hidden="true">${bad ? '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}</span>`;
       li.querySelector('b')!.textContent = what;
-      li.querySelector('small')!.textContent = wrongPlace
+      li.querySelector('small')!.textContent = !landed
+        ? 'not read yet'
+        : wrongPlace
         ? `page ${f.page} lands here${f.upright ? '' : ', upside down'}`
         : f.upright
           ? f.pad
@@ -160,6 +177,7 @@ function renderProof(landed: boolean) {
       return li;
     }),
   );
+  fadeEdges(list);
   const verdict = $('verdict');
   const badge = $('badge');
   if (!landed) {
@@ -170,6 +188,8 @@ function renderProof(landed: boolean) {
     return;
   }
   const n = reading.pages.length;
+  // the badge is stamped once the rows have been counted off
+  badge.style.setProperty('--d', `${Math.min(n, 12) * 45 + 120}ms`);
   const badPages = new Set(problems.filter((p) => p.page).map((p) => p.page));
   if (reading.ok) {
     verdict.textContent = `All ${n} pages in order and the right way up.`;
@@ -233,7 +253,9 @@ function setProgress(p: number) {
   state.progress = p;
   stage.setProgress(p);
   const n = stage.steps;
-  ($('scrub') as HTMLInputElement).value = String(p);
+  const scrub = $('scrub') as HTMLInputElement;
+  scrub.value = String(p);
+  scrub.style.setProperty('--f', String(Math.min(1, p / n)));
   const k = Math.min(n - 1, Math.floor(p));
   const done = p >= n;
   const steps = sim.plan.steps;
@@ -262,9 +284,12 @@ function play(to: number) {
     const dir = Math.sign(to - from);
     const tick = () => {
       p = dir > 0 ? Math.min(to, Math.floor(p + 1)) : Math.max(to, Math.ceil(p - 1));
+      // the last step clears the timer first, so the button reads Unfold rather than Pause
+      if (p === to) anim = 0;
       setProgress(p);
+      // reduced motion: no movement, a short crossfade between steps
+      stage.el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
       if (p !== to) anim = window.setTimeout(tick, 450) as unknown as number;
-      else anim = 0;
     };
     anim = window.setTimeout(tick, 0) as unknown as number;
     return;
@@ -322,6 +347,7 @@ function update() {
     ...sim.plan.steps.map((s, i) => {
       const li = document.createElement('li');
       li.title = s.say;
+      li.style.setProperty('--x', String((i + 1) / sim.plan.steps.length));
       li.innerHTML = `<button aria-label="Go to step ${i + 1}"><span class="mono">${i + 1}</span></button>`;
       li.querySelector('button')!.addEventListener('click', () => play(i + 1));
       return li;
@@ -442,8 +468,10 @@ $('fold').addEventListener('click', () => {
   else play(stage.steps);
 });
 $('scrub').addEventListener('input', (e) => {
+  // read the value first: stop() redraws the current progress, which resets the slider
+  const v = Number((e.target as HTMLInputElement).value);
   stop();
-  setProgress(Number((e.target as HTMLInputElement).value));
+  setProgress(v);
 });
 $('file').addEventListener('change', (e) => {
   const input = e.target as HTMLInputElement;

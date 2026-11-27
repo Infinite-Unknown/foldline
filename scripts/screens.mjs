@@ -5,7 +5,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH, args:
 const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 const done = () => p.locator('#reading.landed').waitFor();
 await p.goto(url);
-await p.waitForTimeout(500);
+await p.waitForTimeout(1200); // let the first-load entrance finish
 await p.screenshot({ path: 'assets/01-flat-sheet.png' });
 await p.evaluate(() => window.foldline.setProgress(4.6));
 await p.screenshot({ path: 'assets/02-folding.png' });
@@ -32,7 +32,7 @@ await p.waitForTimeout(900);
 await p.screenshot({ path: 'assets/06-wrong-flip-caught.png' });
 const m = await b.newPage({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2 });
 await m.goto(url);
-await m.waitForTimeout(400);
+await m.waitForTimeout(1200);
 await m.evaluate(() => window.foldline.setProgress(2.7));
 await m.screenshot({ path: 'assets/07-phone.png' });
 await b.close();

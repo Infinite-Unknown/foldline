@@ -10,6 +10,7 @@
   --pink-deep: #e0368c;
   --blue: #0068b5;
   --red: #d7372e;
+  --red-ink: #b42318;
   --ok-wash: #e3edf5;
   --bad-wash: #f8e3df;
 
@@ -29,6 +30,7 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --shadow-sheet: drop-shadow(0 14px 18px rgb(28 26 23 / 0.16)) drop-shadow(0 2px 2px rgb(28 26 23 / 0.08));
 
   --font: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
@@ -225,7 +227,7 @@ svg {
   padding: var(--s2) var(--s3);
   border-radius: var(--r-ctl);
   background: var(--bad-wash);
-  color: #8c2019;
+  color: var(--red-ink);
 }
 
 /* page strip */
@@ -234,7 +236,7 @@ svg {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s3) var(--s2);
   max-height: 52vh;
   overflow: auto;
@@ -300,6 +302,11 @@ svg {
 .thumb:hover .x,
 .thumb .x:focus-visible {
   opacity: 1;
+}
+@media (hover: none) {
+  .thumb .x {
+    opacity: 1;
+  }
 }
 .thumb.dragging {
   opacity: 0.4;
@@ -377,6 +384,7 @@ body.dropping .drop,
   position: relative;
   flex: 1;
   min-height: 480px;
+  container-type: inline-size;
   border-radius: 12px;
   overflow: hidden;
   background:
@@ -414,11 +422,12 @@ body.dropping .drop,
   inset: 0;
   perspective: 1900px;
   perspective-origin: 50% 35%;
+  filter: var(--shadow-sheet);
   transition: opacity 220ms ease, filter 220ms ease;
 }
 .stage-view.away {
   opacity: 0;
-  filter: blur(6px);
+  filter: var(--shadow-sheet) blur(6px);
   pointer-events: none;
 }
 .cam,
@@ -555,7 +564,8 @@ body.dropping .drop,
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
-  padding: 72px var(--s5) var(--s4);
+  --rp: var(--s7);
+  padding: 72px var(--rp) var(--s4);
   animation: rise 260ms var(--ease-out);
 }
 @keyframes rise {
@@ -567,8 +577,8 @@ body.dropping .drop,
 .spread {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  height: 100%;
-  max-height: 520px;
+  /* as tall as the room allows, but never wider than the stage */
+  height: min(100%, 520px, calc((100cqw - 2 * var(--rp)) * 0.707));
   min-height: 0;
   aspect-ratio: 2 / 1.414;
   max-width: 100%;
@@ -621,6 +631,9 @@ body.dropping .drop,
   outline: 3px solid var(--red);
   outline-offset: -3px;
 }
+.leaf:not(.bad) figcaption {
+  display: none;
+}
 .leaf.bad figcaption {
   background: var(--red);
   color: #fff;
@@ -661,7 +674,12 @@ body.dropping .drop,
   border-radius: 50%;
   border: 1px solid var(--rule);
   background: var(--sheet);
-  transition: transform 140ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), background-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon:not(:disabled):hover {
+    background: var(--stock-2);
+  }
 }
 .icon:active {
   transform: scale(0.95);
@@ -691,6 +709,15 @@ body.dropping .drop,
   border-radius: 999px;
   font-weight: 600;
   font-size: 14px;
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out);
+}
+.view-switch button:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .view-switch button[aria-pressed='false']:hover {
+    background: var(--stock-2);
+  }
 }
 .view-switch button[aria-pressed='true'] {
   background: var(--ink);
@@ -715,7 +742,7 @@ body.dropping .drop,
   font-weight: 700;
   font-size: 17px;
   padding: 14px 22px;
-  min-width: 156px;
+  min-width: 188px;
   box-shadow: 0 1px 0 rgb(28 26 23 / 0.25), 0 8px 18px -10px rgb(224 54 140 / 0.9);
   transition:
     transform 140ms var(--ease-out),
@@ -763,30 +790,79 @@ body[data-folded='false'] #pdf {
   font-size: 13px;
   color: var(--blue);
 }
+/* fold progress: thumb travel is inset by half the thumb (9px) at each end; ticks sit on that travel */
 #scrub {
+  --f: 0;
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  accent-color: var(--pink-deep);
+  height: 24px;
   margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#scrub::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pink-deep) calc(9px + (100% - 18px) * var(--f)), var(--rule) 0);
+}
+#scrub::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pink-deep) calc(9px + (100% - 18px) * var(--f)), var(--rule) 0);
+}
+#scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-lift);
+  transition: transform 140ms var(--ease-out);
+}
+#scrub::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-lift);
+  transition: transform 140ms var(--ease-out);
+}
+#scrub:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+#scrub:active::-moz-range-thumb {
+  transform: scale(1.15);
 }
 .ticks {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  justify-content: space-between;
+  height: 22px;
 }
 .ticks li {
-  flex: 1;
-  display: flex;
-  justify-content: flex-end;
+  position: absolute;
+  top: 0;
+  left: calc(9px + (100% - 18px) * var(--x));
+  transform: translateX(-50%);
 }
 .ticks button {
   border: 0;
   background: transparent;
-  padding: 2px 4px;
+  padding: 2px 6px;
   border-radius: 6px;
   color: var(--ink-2);
   font-size: 12px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ticks li:not(.now) button:hover {
+    background: var(--stock-2);
+  }
 }
 .ticks li.past button {
   color: var(--blue);
@@ -814,17 +890,42 @@ body[data-folded='false'] #pdf {
   background: var(--red);
   color: #fff;
 }
+/* the signature beat: once the rows are counted off, the verdict is stamped */
+.badge.ok,
+.badge.bad {
+  animation: stamp 300ms var(--ease-out) var(--d, 0ms) backwards;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+  }
+}
 .verdict {
   margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.verdict.ok,
+.verdict.bad {
   font-size: 16px;
   font-weight: 600;
-  color: var(--ink-2);
+  animation: fade-up 240ms var(--ease-out) backwards;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 .verdict.ok {
   color: var(--blue);
 }
 .verdict.bad {
-  color: var(--red);
+  color: var(--red-ink);
 }
 .reading {
   list-style: none;
@@ -903,9 +1004,11 @@ body[data-folded='false'] #pdf {
 .reading.landed li.bad {
   background: var(--bad-wash);
 }
-.reading.landed li.bad .mark,
-.reading.landed li.bad small {
+.reading.landed li.bad .mark {
   color: var(--red);
+}
+.reading.landed li.bad small {
+  color: var(--red-ink);
 }
 .reading:not(.landed) .mark {
   visibility: hidden;
@@ -977,6 +1080,56 @@ body[data-folded='false'] #pdf {
   cursor: progress;
 }
 
+/* scroll areas: themed scrollbar, and a fade on the edge that has more */
+.strip,
+.reading {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+[data-more='end'] {
+  mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+}
+[data-more='start'] {
+  mask-image: linear-gradient(transparent, #000 40px);
+}
+[data-more='both'] {
+  mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+/* first load: the tool comes in left to right, then the sheet settles onto the table */
+@media (prefers-reduced-motion: no-preference) {
+  .top,
+  .pages,
+  .stage,
+  .proof {
+    animation: enter 420ms var(--ease-out) backwards;
+  }
+  .pages {
+    animation-delay: 60ms;
+  }
+  .stage {
+    animation-delay: 120ms;
+  }
+  .proof {
+    animation-delay: 180ms;
+  }
+  .stage-view {
+    animation: settle 640ms var(--ease-out) 260ms backwards;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(1.03);
+  }
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 1100px) {
   .app {
@@ -1013,6 +1166,9 @@ body[data-folded='false'] #pdf {
   .stage-host {
     min-height: 340px;
   }
+  .reader {
+    --rp: var(--s5);
+  }
   .deck {
     flex-direction: column;
     gap: var(--s3);
@@ -1021,7 +1177,7 @@ body[data-folded='false'] #pdf {
     width: 100%;
   }
   .strip {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     max-height: none;
   }
 }
