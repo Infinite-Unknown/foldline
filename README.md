@@ -40,7 +40,7 @@ npx vite preview --port 4310 &
 CHROME_PATH="/path/to/chrome" npm run e2e
 ```
 
-No API keys, accounts or environment variables. `.github/workflows/pages.yml` tests, builds and publishes the site to GitHub Pages on every push to `main`.
+No API keys, accounts or environment variables. `.github/workflows/pages.yml` tests, builds and publishes the site to GitHub Pages on every push to `main` or `master`.
 
 ## How it works
 
