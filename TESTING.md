@@ -37,6 +37,9 @@ A browser script plays a first-time visitor against the built site, using only w
 | Long-edge printer | Pick "Long edge", fold, then "What if it flips the other way?" | correct when matched; flagged as wrong when not |
 | Full-bleed art | Upload 8 full-bleed pages | the preview keeps art inside the printable area exactly like the PDF |
 | Phone | 375 px wide | no sideways scrolling; "Fold it" on the first screen; no console errors |
+| Reorder and remove | Drag page 3 onto page 2, remove a page, fold | order swaps; 7 pages + 1 blank inside the back cover; still folds right |
+
+Latest run: 20 of 20 checks pass (`assets/e2e-results-final.json`).
 
 ## What testing changed
 
